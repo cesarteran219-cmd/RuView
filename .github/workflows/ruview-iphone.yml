@@ -1,0 +1,65 @@
+name: RuView iPhone IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [iphone-app]
+    paths:
+      - 'ui/iphone/**'
+      - '.github/workflows/ruview-iphone.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ruview-iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build unsigned iPhone IPA
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - name: Check out iPhone source
+        # actions/checkout v7, resolved from the official repository.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: ui/iphone
+          submodules: false
+          lfs: false
+
+      - name: Install Xcode project generator
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Test server validation and sensing data
+        shell: bash
+        run: bash ui/iphone/test-ios.sh
+
+      - name: Build and verify iPhoneOS IPA
+        shell: bash
+        run: bash ui/iphone/build-ipa.sh
+
+      - name: Upload IPA and checksum
+        # actions/upload-artifact v7, resolved from the official repository.
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: RuView-unsigned-IPA
+          path: |
+            ui/iphone/dist/RuView-unsigned.ipa
+            ui/iphone/dist/RuView-unsigned.ipa.sha256
+            ui/iphone/dist/RuView-preview.png
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
