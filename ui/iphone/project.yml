@@ -1,0 +1,58 @@
+name: RuView
+options:
+  bundleIdPrefix: com.cesarteran219
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+targets:
+  RuView:
+    type: application
+    platform: iOS
+    sources:
+      - path: RuView
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cesarteran219.ruview
+        PRODUCT_NAME: RuView
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: "NO"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+  RuViewTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: RuView
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.cesarteran219.ruview.tests
+        GENERATE_INFOPLIST_FILE: "YES"
+schemes:
+  RuView:
+    build:
+      targets:
+        RuView: all
+        RuViewTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - RuViewTests
+    archive:
+      config: Release

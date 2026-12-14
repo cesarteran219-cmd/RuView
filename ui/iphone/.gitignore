@@ -1,0 +1,6 @@
+RuView.xcodeproj/
+build/
+dist/
+.DS_Store
+*.xcuserstate
+xcuserdata/
